@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "amiclark/PipePipeClient branch to build"
+        required: false
+        default: "dev"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PipePipeClient (amiclark fork)
+        uses: actions/checkout@v4
+        with:
+          repository: amiclark/PipePipeClient
+          ref: ${{ inputs.branch }}
+          path: PipePipeClient
+
+      - name: Checkout PipePipeExtractor (upstream, composite-build sibling)
+        uses: actions/checkout@v4
+        with:
+          repository: InfinityLoop1308/PipePipeExtractor
+          ref: main
+          path: PipePipeExtractor
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          cd PipePipeClient
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: subzero-debug-apk
+          path: PipePipeClient/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
