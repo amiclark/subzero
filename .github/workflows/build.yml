@@ -6,7 +6,7 @@ on:
       branch:
         description: "amiclark/PipePipeClient branch to build"
         required: false
-        default: "dev"
+        default: "srv3"
 
 jobs:
   build:
@@ -35,14 +35,22 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
+      - name: Decode signing keystore
+        run: echo "${{ secrets.SUBZERO_KEYSTORE_B64 }}" | base64 -d > $GITHUB_WORKSPACE/subzero.p12
+
+      - name: Build release APK
+        env:
+          KEY_PATH: ${{ github.workspace }}/subzero.p12
+          KEY_STORE_PASSWORD: ${{ secrets.SUBZERO_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: subzero
+          KEY_PASSWORD: ${{ secrets.SUBZERO_KEYSTORE_PASSWORD }}
         run: |
           cd PipePipeClient
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleRelease -DpackageSuffix=subzero --stacktrace
 
-      - name: Upload APK
+      - name: Upload release APK (arm64-v8a)
         uses: actions/upload-artifact@v4
         with:
-          name: subzero-debug-apk
-          path: PipePipeClient/app/build/outputs/apk/debug/*.apk
+          name: subzero-release-arm64
+          path: PipePipeClient/app/build/outputs/apk/release/*arm64-v8a*.apk
           if-no-files-found: error

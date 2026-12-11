@@ -24,9 +24,13 @@ type, and a custom SubtitleDecoder renders srv3 windows/pens into positioned,
 colored, styled ExoPlayer cues. No extractor changes.
 
 ## Build
-Actions tab → **Build** → Run workflow → pick the branch.
-Artifact: debug APK (`PipePipe Debug`, `.debug` app-id suffix — installs alongside
-stock PipePipe).
+Actions tab → **Build** → Run workflow → pick the branch (default `srv3`).
+Artifact: **release** APK for arm64-v8a only (`PipePipe subzero`, app id
+`InfinityLoop1309.NewPipeEnhanced.subzero` — installs alongside stock PipePipe,
+update-installs over previous subzero builds).
+Signed with a dedicated key held in repo secrets (`SUBZERO_KEYSTORE_B64`,
+`SUBZERO_KEYSTORE_PASSWORD`); a backup copy of the keystore lives on the
+agora LXC.
 
 ## Rebase onto upstream
 ```
